@@ -1,0 +1,27 @@
+{
+  "name": "frontend_kr_4",
+  "version": "1.0.0",
+  "description": "Control work #4: practice 19 backend with PostgreSQL",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:practice20": "node src/practice20/server.js",
+    "start:practice21": "node src/practice21/server.js",
+    "start:practice22": "node src/practice22/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "echo \"No tests configured yet\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.6.1",
+    "pg": "^8.20.0",
+    "redis": "^5.12.1"
+  }
+}

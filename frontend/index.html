@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Practice 19 Frontend</title>
+    <style>
+      :root {
+        --bg: #eef4ff;
+        --surface: #ffffff;
+        --primary: #1e5eff;
+        --primary-dark: #1649ca;
+        --text: #12213f;
+        --muted: #5a6b8d;
+        --border: #d8e4ff;
+        --danger: #e5484d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        background: linear-gradient(180deg, #e9f1ff 0%, #f7faff 100%);
+        color: var(--text);
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+      }
+      h1 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        font-size: 2rem;
+      }
+      .subtitle {
+        margin-bottom: 1.5rem;
+        color: var(--muted);
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem;
+        box-shadow: 0 10px 30px rgba(30, 94, 255, 0.08);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(120px, 1fr)) auto;
+        gap: 0.75rem;
+        align-items: end;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+      .field label {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.95rem;
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.15);
+      }
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+      .btn-outline {
+        background: #fff;
+        color: var(--primary);
+        border: 1px solid var(--primary);
+      }
+      .btn-danger {
+        background: #fff5f5;
+        color: var(--danger);
+        border: 1px solid #ffc9cb;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 1.2rem 0 0.8rem;
+      }
+      .users-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 0.9rem;
+      }
+      .user-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 0.9rem;
+      }
+      .user-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.6rem;
+      }
+      .user-name {
+        font-weight: 600;
+      }
+      .user-meta {
+        margin: 0.2rem 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .card-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.7rem;
+      }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        font-size: 1rem;
+      }
+      .empty {
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        padding: 1rem;
+        text-align: center;
+        color: var(--muted);
+      }
+      .status {
+        margin-top: 1rem;
+        background: #e9f0ff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.75rem;
+        color: #24407d;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 760px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Users Dashboard — Practice 19</h1>
+      <p class="subtitle">PostgreSQL версия интерфейса (синяя тема).</p>
+
+      <section class="panel">
+        <form id="user-form" class="form-grid">
+          <div class="field">
+            <label for="first-name">Имя</label>
+            <input id="first-name" type="text" placeholder="Иван" required />
+          </div>
+          <div class="field">
+            <label for="last-name">Фамилия</label>
+            <input id="last-name" type="text" placeholder="Петров" required />
+          </div>
+          <div class="field">
+            <label for="age">Возраст</label>
+            <input id="age" type="number" min="0" placeholder="20" required />
+          </div>
+          <button id="submit-btn" class="btn-primary" type="submit">Добавить</button>
+        </form>
+      </section>
+
+      <div class="toolbar">
+        <h3>Список пользователей</h3>
+        <button id="reload" class="btn-outline">Обновить список</button>
+      </div>
+
+      <section id="users-grid" class="users-grid"></section>
+      <div id="status" class="status">Загружаю пользователей...</div>
+    </div>
+
+    <script>
+      const form = document.getElementById("user-form");
+      const firstNameInput = document.getElementById("first-name");
+      const lastNameInput = document.getElementById("last-name");
+      const ageInput = document.getElementById("age");
+      const submitBtn = document.getElementById("submit-btn");
+      const reloadBtn = document.getElementById("reload");
+      const usersGrid = document.getElementById("users-grid");
+      const status = document.getElementById("status");
+
+      let users = [];
+      let editingUserId = null;
+
+      async function request(url, options = {}) {
+        const response = await fetch(url, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.message || "Request failed");
+        }
+        return data;
+      }
+
+      function setStatus(message) {
+        status.textContent = message;
+      }
+
+      function resetForm() {
+        form.reset();
+        editingUserId = null;
+        submitBtn.textContent = "Добавить";
+      }
+
+      function fillFormForEdit(user) {
+        editingUserId = user.id;
+        firstNameInput.value = user.first_name;
+        lastNameInput.value = user.last_name;
+        ageInput.value = user.age;
+        submitBtn.textContent = "Сохранить";
+        firstNameInput.focus();
+      }
+
+      async function loadUsers() {
+        try {
+          users = await request("/api19/users");
+          renderUsers();
+          setStatus("Список пользователей обновлен.");
+        } catch (error) {
+          setStatus(`Ошибка загрузки: ${error.message}`);
+        }
+      }
+
+      async function createUser(payload) {
+        await request("/api19/users", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
+
+      async function updateUser(id, payload) {
+        await request(`/api19/users/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+      }
+
+      async function deleteUser(id) {
+        await request(`/api19/users/${id}`, { method: "DELETE" });
+      }
+
+      function renderUsers() {
+        if (users.length === 0) {
+          usersGrid.innerHTML = '<div class="empty">Пользователей пока нет.</div>';
+          return;
+        }
+
+        usersGrid.innerHTML = users
+          .map(
+            (user) => {
+              const updatedAt = Number(user.updated_at);
+              const updatedLabel = Number.isFinite(updatedAt)
+                ? new Date(updatedAt).toLocaleString()
+                : "Дата недоступна";
+
+              return (
+              `<article class="user-card">
+                <div class="user-head">
+                  <span class="user-name">${user.first_name} ${user.last_name}</span>
+                  <strong>#${user.id}</strong>
+                </div>
+                <p class="user-meta">Возраст: ${user.age}</p>
+                <p class="user-meta">Обновлен: ${updatedLabel}</p>
+                <div class="card-actions">
+                  <button class="btn-outline" data-action="edit" data-id="${user.id}">Изменить</button>
+                  <button class="btn-danger icon-btn" title="Удалить" data-action="delete" data-id="${user.id}">🗑</button>
+                </div>
+              </article>`
+              );
+            },
+          )
+          .join("");
+      }
+
+      reloadBtn.addEventListener("click", () => {
+        loadUsers();
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const first_name = firstNameInput.value.trim();
+        const last_name = lastNameInput.value.trim();
+        const age = Number(ageInput.value);
+
+        if (!first_name || !last_name || Number.isNaN(age) || age < 0) {
+          setStatus("Проверь форму: имя, фамилия и корректный возраст обязательны.");
+          return;
+        }
+
+        const payload = { first_name, last_name, age };
+
+        try {
+          if (editingUserId) {
+            await updateUser(editingUserId, payload);
+            setStatus(`Пользователь #${editingUserId} обновлен.`);
+          } else {
+            await createUser(payload);
+            setStatus("Пользователь создан.");
+          }
+          resetForm();
+          await loadUsers();
+        } catch (error) {
+          setStatus(`Ошибка сохранения: ${error.message}`);
+        }
+      });
+
+      usersGrid.addEventListener("click", async (event) => {
+        const target = event.target.closest("button");
+        if (!target) return;
+
+        const action = target.dataset.action;
+        const id = Number(target.dataset.id);
+        const user = users.find((item) => item.id === id);
+        if (!user) return;
+
+        if (action === "edit") {
+          fillFormForEdit(user);
+          setStatus(`Редактирование пользователя #${id}.`);
+          return;
+        }
+
+        if (action === "delete") {
+          if (!confirm(`Удалить пользователя ${user.first_name} ${user.last_name}?`)) {
+            return;
+          }
+          try {
+            await deleteUser(id);
+            setStatus(`Пользователь #${id} удален.`);
+            if (editingUserId === id) {
+              resetForm();
+            }
+            await loadUsers();
+          } catch (error) {
+            setStatus(`Ошибка удаления: ${error.message}`);
+          }
+        }
+      });
+
+      loadUsers();
+    </script>
+  </body>
+</html>

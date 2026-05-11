@@ -1,0 +1,7 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env
+Dockerfile_1
+docker-compose_1.yml
